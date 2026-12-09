@@ -38,13 +38,30 @@ final float FIRST_CLOCK_ROW_CENTRE = 178;  // clear of the header
 final float CLOCK_COLUMN_SPACING = 135;
 final float CLOCK_ROW_SPACING = 128;
 
-
+// pulling data from csv and putting it into a list
 ArrayList<DayClock> days = new ArrayList<DayClock>();
 
 float sharedMaxRainMm = 5.0f; //heaviest recorded rain recorded in my data so far
 int totalLoggedHours = 0; // sum of recorded hours across all days in the csv
 int skippedRows = 0;
 String loadErrorMessage = "";
+
+// instead of using size() im controlling the size of the window through variables which can shrink and expand depending on how much data has been collected.
+float sheetHeight = 900; //sheet grows w the number of days
+
+void layoutDays() {
+    for (int index = 0; index < days.size(); index++) {
+        int column = index % GRID_COLUMNS;
+        int row = index / GRID_COLUMNS;
+        float clockCentreX = GRID_LEFT_EDGE + CLOCK_RADIUS + 3 + CLOCK_COLUMN_SPACING * column;
+        float clockCentreY = FIRST_CLOCK_ROW_CENTRE + CLOCK_ROW_SPACING * row;
+        days.get(index).place(clockCentreX, clockCentreY, CLOCK_RADIUS, sharedMaxRainMm);
+    }
+
+    // another week = another row of clocks.
+    int rows = Math.max(1, (int) Math.ceil(days.size() / (float) GRID_COLUMNS));
+    sheetHeight = Math.max(900.0f, FIRST_CLOCK_ROW_CENTRE + (rows - 1) * CLOCK_ROW_SPACING + CLOCK_RADIUS + 54);
+}
 
 void loadDays() {
     Table table = null;
