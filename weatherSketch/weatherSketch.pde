@@ -30,6 +30,15 @@ final int HOUR_ASLEEP  = 0;
 final int HOUR_NO_RAIN = 1;
 final int HOUR_RAIN    = 2;
 
+// clock shapes
+final float CLOCK_RADIUS = 46;   // furthest a spike may reach
+final int GRID_COLUMNS = 7;    // one clock per weekday column
+final float GRID_LEFT_EDGE = 60;
+final float FIRST_CLOCK_ROW_CENTRE = 178;  // clear of the header
+final float CLOCK_COLUMN_SPACING = 135;
+final float CLOCK_ROW_SPACING = 128;
+
+
 ArrayList<DayClock> days = new ArrayList<DayClock>();
 
 float sharedMaxRainMm = 5.0f; //heaviest recorded rain recorded in my data so far
@@ -86,7 +95,7 @@ void loadDays() {
       skippedRows++;
     }
 
-    current.setHour(hour, rainMm);
+    current.setHour(hour, rainMm, cellText(row, COLUMN_INTENSITY));
     totalLoggedHours++;
 
     }
