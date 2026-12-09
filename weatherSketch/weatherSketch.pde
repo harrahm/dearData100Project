@@ -28,7 +28,7 @@ final int COLUMN_INTENSITY = 6;
 ArrayList<DayClock> days = new ArrayList<DayClock>();
 
 float sharedMaxRainMm = 5.0f; //heaviest recorded rain recorded in my data so far
-int totalLoggedHours = 0;
+int totalLoggedHours = 0; // sum of recorded hours across all days in the csv
 int skippedRows = 0;
 String loadErrorMessage = "";
 
@@ -75,13 +75,13 @@ void loadDays() {
 
     //missing numbers dont crash the sketch like - or empty cell
     // trated like logged hour with no rain instead of gap
-    float rainMillimetres = numberOrNaN(cellText(row, COLUMN_RAIN_MILLIMETRES));
-    if (Float.isNaN(rainMillimetres)) {
-      rainMillimetres = 0;
+    float rainMm = numberOrNaN(cellText(row, COLUMN_RAIN_MILLIMETRES));
+    if (Float.isNaN(rainMm)) {
+      rainMm = 0;
       skippedRows++;
     }
 
-    current.setHour(hour, rainMillimetres, cellText(row, COLUMN_INTENSITY));
+    current.setHour(hour, rainMm);
     totalLoggedHours++;
 
     }
