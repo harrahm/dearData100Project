@@ -26,6 +26,8 @@ class DayClock {
         this.month = month;
   }
 
+  // DATA GOING IN
+
   void setHour(int hour, float rainAmountMm) {
     if (hour < 0 || hour > 23) return;
     rainMm[hour] = rainAmountMm;
@@ -61,6 +63,55 @@ class DayClock {
     outerRadius = radius;
     scaleMaxMm = max(0.1f, sharedMaxRainMm);
   }
+
+  // DATA GOING OUT
+
+  boolean isLogged(int hour) {
+    if (hour < 0 || hour > 23) return false;
+    return hourLogged[hour];
+  }
+
+  int stateAt(int hour) {
+    if (!isLogged(hour)) return HOUR_ASLEEP;
+    return rainMm[hour] > 0 ? HOUR_RAIN : HOUR_NO_RAIN;
+  }
+
+  float rainMmAt(int hour) { 
+    return isLogged(hour) ? rainMm[hour] : 0;
+  }
+
+  int rainyHourCount() {
+    int count = 0;
+    for (int hour = 0; hour < 24; hour++) {
+        if (hourLogged[hour] && rainMm[hour] > 0) count++;
+    }
+    return count;
+  }
+
+  // adding the dates under each clock that gets drawn
+  String dayAndMonth() {
+    if (day <= 0 || month <= 0) return "";
+    return twoDigits(day) + "/" + twoDigits(month);
+  }
+
+  String twoDigits(int value) {
+    return value < 10 ? "0" + value : "" + value;
+  }
+
+  String fullDate() {
+    if (day <= 0 || month <= 0) return "";
+    return day + " " + monthName(month);
+  }
+
+  String monthName(int month) {
+    String[] names = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+
+    if (month < 1 || month > 12) return "?";
+    
+    return names[month - 1];
+  }
+  
 
 
 

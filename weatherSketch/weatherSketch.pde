@@ -25,6 +25,11 @@ final int COLUMN_HOUR = 2;
 final int COLUMN_RAIN_MILLIMETRES = 4;
 final int COLUMN_INTENSITY = 6;
 
+// Hour states shared by DayClock and the key.
+final int HOUR_ASLEEP  = 0;
+final int HOUR_NO_RAIN = 1;
+final int HOUR_RAIN    = 2;
+
 ArrayList<DayClock> days = new ArrayList<DayClock>();
 
 float sharedMaxRainMm = 5.0f; //heaviest recorded rain recorded in my data so far
