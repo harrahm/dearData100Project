@@ -356,6 +356,42 @@ float textLines(ArrayList<String> lines, int firstLine, float left, float top, f
     return top;
 }
 
+void drawInteractionCard() {
+    float cardLeft = key.cardLeft;
+    float cardTop = 40;
+    float cardWidth = key.cardWidth;
+    float cardHeight = 116;
+    float left = cardLeft + 20;
+
+    noStroke();
+    cardPanel(cardLeft, cardTop, cardWidth, cardHeight, 10, INK, INK, 1);
+
+    fill(250, 246, 238);
+    textSize(12);
+    textAlign(LEFT, TOP);
+    text("HOW TO INTERACT", left, cardTop + 12);
+
+    noStroke();
+    fill(236, 231, 222);
+    textSize(11);
+    text("hover a circle: date, total rain, peak hour", left, cardTop + 40);
+    text("hover a wedge: that hour's mm and category",  left, cardTop + 56);
+    text("arrow keys: pan the sheet", left, cardTop + 72);
+
+    // L drawn as a little key cap, so the shortcut reads as a key press.
+    cardPanel(left, cardTop + 90, 18, 16, 4,
+        color(255, 255, 255, 26), color(255, 255, 255, 90), 1);
+    fill(250, 246, 238);
+    textAlign(CENTER, CENTER);
+    textSize(10);
+    text("L", left + 9, cardTop + 98);
+
+    fill(168, 162, 152);
+    textAlign(LEFT, CENTER);
+    text("hides or shows the key", left + 28, cardTop + 98);
+
+    textAlign(LEFT, TOP);   // leave the alignment the rest of the sheet expects
+}
 
 
 void setup() {
