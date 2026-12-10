@@ -1,6 +1,8 @@
 import processing.data.Table; // allows me to read an entire table/csv
 import processing.data.TableRow; // lets me focus on a speciifc row within csv
 
+final float SHEET_WIDTH = 1440;
+
 color PAPER, INK, SOFT_INK, OUTLINE, ASLEEP, NO_RAIN,
       RAIN_LIGHT, RAIN_MOD, RAIN_HEAVY, DRY_RED;
 
@@ -37,6 +39,70 @@ final float GRID_LEFT_EDGE = 60;
 final float FIRST_CLOCK_ROW_CENTRE = 178;  // clear of the header
 final float CLOCK_COLUMN_SPACING = 135;
 final float CLOCK_ROW_SPACING = 128;
+
+DayClock hoveredDay = null;
+int hoveredHour = -1;
+
+final float MINIMUM_SHEET_SCALE     = 0.7f;   // below this the 9 px dates blur
+final float SCREEN_WIDTH_ALLOWANCE  = 32;     // window borders
+final float SCREEN_HEIGHT_ALLOWANCE = 88;     // title bar + taskbar
+
+float windowScale = 1.0f;
+float sheetOffsetX = 0, sheetOffsetY = 0;
+float mouseSheetX = 0, mouseSheetY = 0;       // mouse in sheet coordinates
+
+float fitScale(float heightToFit) {
+  float widthFit  = (displayWidth - SCREEN_WIDTH_ALLOWANCE) / SHEET_WIDTH;
+  float heightFit = (displayHeight - SCREEN_HEIGHT_ALLOWANCE) / heightToFit;
+  return Math.min(widthFit, heightFit);
+}
+
+float scaleForSheetHeight(float heightToFit) {
+  float fitValue = fitScale(heightToFit);
+  if (fitValue >= MINIMUM_SHEET_SCALE) return constrain(fitValue, MINIMUM_SHEET_SCALE, 1.0f);
+  return constrain((displayWidth - SCREEN_WIDTH_ALLOWANCE) / SHEET_WIDTH,
+    MINIMUM_SHEET_SCALE, 1.0f);
+}
+
+int windowWidthFor() {
+  return min(round(SHEET_WIDTH * windowScale), round(displayWidth - SCREEN_WIDTH_ALLOWANCE));
+}
+
+int windowHeightFor(float heightToFit) {
+  if (fitScale(heightToFit) >= MINIMUM_SHEET_SCALE) return round(heightToFit * windowScale);
+  return round(displayHeight - SCREEN_HEIGHT_ALLOWANCE);
+}
+
+void settings() {
+  windowScale = scaleForSheetHeight(900.0f);
+  size(windowWidthFor(), windowHeightFor(900.0f));
+  smooth(4);
+}
+
+void fitWindow() {
+    windowScale = scaleForSheetHeight(sheetHeight);
+    resizeWindow(windowWidthFor(), windowHeightFor(sheetHeight));
+    updateScrollBounds();
+}
+
+// surface is the PSurface that size() created, so resizing it resizes the
+// window; setup() is the only caller, and by then it always exists.
+void resizeWindow(int windowWidth, int windowHeight) {
+  surface.setSize(windowWidth, windowHeight);
+}
+
+void updateScrollBounds() {
+  float visibleWidth  = width / windowScale;
+  float visibleHeight = height / windowScale;
+
+  if (SHEET_WIDTH <= visibleWidth) sheetOffsetX = (SHEET_WIDTH - visibleWidth) * 0.5f;
+  else sheetOffsetX = constrain(sheetOffsetX, 0, SHEET_WIDTH - visibleWidth);
+
+  if (sheetHeight <= visibleHeight) sheetOffsetY = (sheetHeight - visibleHeight) * 0.5f;
+  else sheetOffsetY = constrain(sheetOffsetY, 0, sheetHeight - visibleHeight);
+}
+
+
 
 // pulling data from csv and putting it into a list
 ArrayList<DayClock> days = new ArrayList<DayClock>();
@@ -154,12 +220,34 @@ int integerOr(String cellValue, int fallback) {
   catch (Exception e) { return fallback; }
 }
 
+void updateHover() {
+    hoveredDay = null;
+    hoveredHour = -1;
+    for (int index = 0; index < days.size(); index++) {
+        DayClock day = days.get(index);
+        if (!day.isUnderMouse()) continue;
+        hoveredDay = day;
+        hoveredHour = day.hourUnderMouse();
+        return;     // clocks never overlap: the first hit is the only hit
+    }
+}
+
 
 
 void setup() {
     size(1440, 900);
     smooth(4); // gives clean arcs instead of sharp corners for rectangles
     sketchPallete();
+
+    loadDays();
+    tallyHours();
+
+    layoutDays();
+    fitWindow(); // resize now that day count is known
+
+    key = new Key();
+    key.prepare(days);
+
 
     // checking if parsing of data worked or not and printing to terminal
     println("[summary data] days=" + days.size()
@@ -170,5 +258,31 @@ void setup() {
 }
 
 void draw() {
+    mouseSheetX = sheetOffsetX + mouseX / windowScale;
+    mouseSheetY = sheetOffsetY + mouseY / windowScale;
+    
     background(PAPER);
+
+    pushMatrix();
+    scale(windowScale);
+    translate(-sheetOffsetX, -sheetOffsetY);
+
+    if (loadErrorMessage.length() > 0) {
+        drawLoadError();
+    } else {
+        updateHover();
+        drawTitle();
+        drawInteractionCard();
+
+        for (int index = 0; index < days.size(); index++) {
+        DayClock day = days.get(index);
+        boolean isHovered = (day == hoveredDay);
+        day.render(isHovered, isHovered ? hoveredHour : -1);
+        }
+
+        legend.render();
+        drawHoverCard();
+    }
+
+  popMatrix();
 }

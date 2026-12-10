@@ -160,6 +160,19 @@ class DayClock {
         return RAIN_HEAVY;
     }
 
+    boolean isUnderMouse() {
+        float hoverReach = outerRadius + 8;
+        return mouseDistanceSquared() <= hoverReach * hoverReach;
+    }
+
+    int hourUnderMouse() {
+        if (!isUnderMouse()) return -1;
+        // atan2 grows clockwise on screen; a quarter turn puts 0 at the top
+        float angle = atan2(mouseSheetY - centreY, mouseSheetX - centreX) + HALF_PI; // atan2 finds the angle from x axis to point x,y. used to find which wedge the mouse is over.
+        if (angle < 0) angle += TWO_PI;   // atan2 gives (-PI, PI]: lift the negative half
+        return ((int) (angle / HOUR_ANGLE)) % 24;
+    }
+
     void render(boolean isHovered, int hoveredHour) {
         pushStyle();
         pushMatrix();
