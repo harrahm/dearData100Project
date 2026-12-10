@@ -310,6 +310,51 @@ float tallyItem(float left, float rowTop, color colour, String stateText, String
     return countLeft + textWidth(countText) + 20;   // 20 px of air
 }
 
+// A colour dot: solid centre, hairline rim, so a pale fill still reads on paper.
+void filledDot(float centreX, float centreY, float diameter, color colour) {
+  noStroke();
+  fill(colour);
+  ellipse(centreX, centreY, diameter, diameter);
+  stroke(HAIRLINE);
+  strokeWeight(1);
+  noFill();
+  ellipse(centreX, centreY, diameter, diameter);
+  noStroke();
+}
+
+// A rounded card: body, then edge. Pass the body colour as the edge colour
+// when the card needs no visible outline.
+void cardPanel(float left, float top, float width, float height, float cornerRadius,
+               color bodyColour, color edgeColour, float edgeThickness) {
+    noStroke();
+    fill(bodyColour);
+    rect(left, top, width, height, cornerRadius);
+    noFill();
+    stroke(edgeColour);
+    strokeWeight(edgeThickness);
+    rect(left, top, width, height, cornerRadius);
+    noStroke();
+}
+
+// The widest line of a list at the given text size, from index firstLine.
+float widestLine(ArrayList<String> lines, int firstLine, float pixelTextSize) {
+    textSize(pixelTextSize);
+    float widest = 0;
+    for (int index = firstLine; index < lines.size(); index++) {
+        widest = max(widest, textWidth(lines.get(index)));
+    }
+    return widest;
+}
+
+// Draws lines downwards, one every lineHeight px; returns the next y.
+float textLines(ArrayList<String> lines, int firstLine, float left, float top, float lineHeight) {
+    textAlign(LEFT, TOP);
+    for (int index = firstLine; index < lines.size(); index++) {
+        text(lines.get(index), left, top);
+        top += lineHeight;
+    }
+    return top;
+}
 
 
 
