@@ -43,6 +43,8 @@ final float CLOCK_ROW_SPACING = 128;
 DayClock hoveredDay = null;
 int hoveredHour = -1;
 
+Legend legend;
+
 final float MINIMUM_SHEET_SCALE     = 0.7f;   // below this the 9 px dates blur
 final float SCREEN_WIDTH_ALLOWANCE  = 32;     // window borders
 final float SCREEN_HEIGHT_ALLOWANCE = 88;     // title bar + taskbar
@@ -52,31 +54,30 @@ float sheetOffsetX = 0, sheetOffsetY = 0;
 float mouseSheetX = 0, mouseSheetY = 0;       // mouse in sheet coordinates
 
 float fitScale(float heightToFit) {
-  float widthFit  = (displayWidth - SCREEN_WIDTH_ALLOWANCE) / SHEET_WIDTH;
-  float heightFit = (displayHeight - SCREEN_HEIGHT_ALLOWANCE) / heightToFit;
-  return Math.min(widthFit, heightFit);
+    float widthFit  = (displayWidth - SCREEN_WIDTH_ALLOWANCE) / SHEET_WIDTH;
+    float heightFit = (displayHeight - SCREEN_HEIGHT_ALLOWANCE) / heightToFit;
+    return Math.min(widthFit, heightFit);
 }
 
 float scaleForSheetHeight(float heightToFit) {
-  float fitValue = fitScale(heightToFit);
-  if (fitValue >= MINIMUM_SHEET_SCALE) return constrain(fitValue, MINIMUM_SHEET_SCALE, 1.0f);
-  return constrain((displayWidth - SCREEN_WIDTH_ALLOWANCE) / SHEET_WIDTH,
-    MINIMUM_SHEET_SCALE, 1.0f);
+    float fitValue = fitScale(heightToFit);
+    if (fitValue >= MINIMUM_SHEET_SCALE) return constrain(fitValue, MINIMUM_SHEET_SCALE, 1.0f);
+    return constrain((displayWidth - SCREEN_WIDTH_ALLOWANCE) / SHEET_WIDTH, MINIMUM_SHEET_SCALE, 1.0f);
 }
 
 int windowWidthFor() {
-  return min(round(SHEET_WIDTH * windowScale), round(displayWidth - SCREEN_WIDTH_ALLOWANCE));
+    return min(round(SHEET_WIDTH * windowScale), round(displayWidth - SCREEN_WIDTH_ALLOWANCE));
 }
 
 int windowHeightFor(float heightToFit) {
-  if (fitScale(heightToFit) >= MINIMUM_SHEET_SCALE) return round(heightToFit * windowScale);
-  return round(displayHeight - SCREEN_HEIGHT_ALLOWANCE);
+    if (fitScale(heightToFit) >= MINIMUM_SHEET_SCALE) return round(heightToFit * windowScale);
+    return round(displayHeight - SCREEN_HEIGHT_ALLOWANCE);
 }
 
 void settings() {
-  windowScale = scaleForSheetHeight(900.0f);
-  size(windowWidthFor(), windowHeightFor(900.0f));
-  smooth(4);
+    windowScale = scaleForSheetHeight(900.0f);
+    size(windowWidthFor(), windowHeightFor(900.0f));
+    smooth(4);
 }
 
 void fitWindow() {
@@ -233,6 +234,11 @@ void updateHover() {
 }
 
 void keyPressed() {
+    if (key == 'l' || key == 'L') {
+        legend.visible = !legend.visible;
+        return;
+    }
+
     if (key != CODED) return;
     float panStep = 60.0f / windowScale;
     if (keyCode == UP) sheetOffsetY -= panStep;
@@ -315,7 +321,7 @@ void filledDot(float centreX, float centreY, float diameter, color colour) {
   noStroke();
   fill(colour);
   ellipse(centreX, centreY, diameter, diameter);
-  stroke(HAIRLINE);
+  stroke(OUTLINE);
   strokeWeight(1);
   noFill();
   ellipse(centreX, centreY, diameter, diameter);
@@ -357,9 +363,9 @@ float textLines(ArrayList<String> lines, int firstLine, float left, float top, f
 }
 
 void drawInteractionCard() {
-    float cardLeft = key.cardLeft;
+    float cardLeft = legend.cardLeft;
     float cardTop = 40;
-    float cardWidth = key.cardWidth;
+    float cardWidth = legend.cardWidth;
     float cardHeight = 116;
     float left = cardLeft + 20;
 
@@ -405,8 +411,8 @@ void setup() {
     layoutDays();
     fitWindow(); // resize now that day count is known
 
-    key = new Key();
-    key.prepare(days);
+    legend = new Legend();
+    legend.prepare(days);
 
 
     // checking if parsing of data worked or not and printing to terminal
