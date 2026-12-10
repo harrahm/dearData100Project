@@ -232,6 +232,13 @@ void updateHover() {
     }
 }
 
+void keyPressed() {
+    if (key != CODED) return;
+    float panStep = 60.0f / windowScale;
+    if (keyCode == UP) sheetOffsetY -= panStep;
+    else if (keyCode == DOWN) sheetOffsetY += panStep;
+    updateScrollBounds();
+}
 
 
 void setup() {
