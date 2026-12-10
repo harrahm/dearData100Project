@@ -399,6 +399,97 @@ void drawInteractionCard() {
     textAlign(LEFT, TOP);   // leave the alignment the rest of the sheet expects
 }
 
+void drawHoverCard() {
+    if (hoveredDay == null) return;
+    DayClock day = hoveredDay;
+
+    ArrayList<String> dayLines = new ArrayList<String>();
+    dayLines.add(day.fullDate());
+    dayLines.add("logged " + day.loggedHours + " of 24 hours");
+
+    if (day.dryDay) {
+        dayLines.add("dry day - not a drop while awake");
+
+    } else {
+        dayLines.add("rain " + nf(day.totalRainMm, 1, 1) + " mm over "
+        + day.rainyHourCount() + " wet hours");
+
+        if (day.heaviestHour >= 0) {
+            dayLines.add("heaviest " + clockLabel(day.heaviestHour) + " - " + nf(day.heaviestHourRainMm, 1, 1) + " mm");
+        }
+    }
+
+    ArrayList<String> hourLines = new ArrayList<String>();
+
+    if (hoveredHour >= 0) {
+        if (day.isLogged(hoveredHour)) {
+            String intensityWord = day.intensityWordAt(hoveredHour);
+
+            if (intensityWord.length() == 0) intensityWord = "no label";
+
+            String hourLine = clockLabel(hoveredHour) + "  -  " + nf(day.rainMmAt(hoveredHour), 1, 1) + " mm, "
+               + intensityWord.toLowerCase();
+            
+               hourLines.add(hourLine);
+        } else {
+        hourLines.add(clockLabel(hoveredHour) + "  -  asleep / not logged");
+        }
+    }
+
+    // Size the card to its longest line, measured after setting textSize.
+    float padding = 12;
+    float widestWidth = widestLine(dayLines, 0, 13);
+    widestWidth = max(widestWidth, widestLine(dayLines, 1, 12));
+    widestWidth = max(widestWidth, widestLine(hourLines, 0, 12));
+
+    float cardWidth  = widestWidth + padding * 2 + 4;
+    float cardHeight = padding * 2 + 18 + (dayLines.size() - 1) * 15;
+    if (hourLines.size() > 0) cardHeight += 12 + hourLines.size() * 15;
+
+    // Prefer the right of the clock, flip left near the edge or when the key
+    // is showing: the card must never cover the legend.
+    float cardRightLimit = legend.visible ? legend.cardLeft - 12 : SHEET_WIDTH - 16;
+    float cardLeft = day.centreX + day.outerRadius + 16;
+
+    if (cardLeft + cardWidth > cardRightLimit) {
+        cardLeft = day.centreX - day.outerRadius - 16 - cardWidth;
+    }
+
+    cardLeft = constrain(cardLeft, 16, max(16, cardRightLimit - cardWidth));
+    float cardTop = constrain(day.centreY - cardHeight * 0.5f, 108, sheetHeight - cardHeight - 16);
+
+    cardPanel(cardLeft, cardTop, cardWidth, cardHeight, 8, color(255, 252, 246, 246), INK, 1);
+
+    float textLeft = cardLeft + padding;
+    float lineTop  = cardTop + padding;
+
+    // The date is a size larger, so it is drawn before the shared line stack.
+    fill(INK);
+    textSize(13);
+    textAlign(LEFT, TOP);
+    text(dayLines.get(0), textLeft, lineTop);
+    lineTop += 18;
+
+    fill(SOFT_INK);
+    textSize(12);
+    lineTop = textLines(dayLines, 1, textLeft, lineTop, 15);
+
+    if (hourLines.size() > 0) {
+        lineTop += 4;
+        stroke(OUTLINE);
+        strokeWeight(1);
+        line(textLeft, lineTop, cardLeft + cardWidth - padding, lineTop);
+        lineTop += 8;
+        fill(INK);
+        textLines(hourLines, 0, textLeft, lineTop, 15);
+    }
+}
+
+String clockLabel(int hour) {
+    return nf(hour, 2) + ":00";   // the CSV stores the hour as 9; the card prints 09:00
+}
+
+
 
 void setup() {
     size(1440, 900);
