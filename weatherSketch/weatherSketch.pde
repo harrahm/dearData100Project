@@ -255,6 +255,7 @@ void drawTitle() { //header
         + "   |   " + days.size() + " days"
         + "   |   " + totalLoggedHours + " logged hours"
         + "   |   " + dryDayCount + " dry days"
+        + "   |   " + (days.size() - dryDayCount) + " rainy days"
         + "   |   heaviest hour " + nf(sharedMaxRainMm, 1, 1) + " mm", 60, 64);
     }
 
