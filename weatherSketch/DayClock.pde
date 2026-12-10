@@ -162,7 +162,9 @@ class DayClock {
 
     boolean isUnderMouse() {
         float hoverReach = outerRadius + 8;
-        return mouseDistanceSquared() <= hoverReach * hoverReach;
+        float offsetX = mouseSheetX - centreX;
+        float offsetY = mouseSheetY - centreY;
+        return offsetX * offsetX + offsetY * offsetY <= hoverReach * hoverReach;
     }
 
     int hourUnderMouse() {

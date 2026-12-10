@@ -39,10 +39,10 @@ class Legend {
     // the caption is drawn by the key, not the clock.
     DayClock rainSample(float rainAmountMm) {
         DayClock sample = new DayClock(0, 0);
-        for (int hour = 0; hour < 24; hour++) sample.setHour(hour, 0, Float.NaN, "None");
+        for (int hour = 0; hour < 24; hour++) sample.setHour(hour, 0, "None");
         // No intensity word: DayClock shades this hour from its amount, using the
         // very rule the key prints beside it.
-        sample.setHour(0, rainAmountMm, Float.NaN, "");
+        sample.setHour(0, rainAmountMm, "");
         return computedForKey(sample);
     }
 
@@ -131,4 +131,47 @@ class Legend {
         text("all clocks share this scale, so days compare at a glance", left, cardTop + 618);
         text("a 0 mm hour stays inside the disc", left, cardTop + 633);
     }
+
+    void colourRow(float rowLeft, float rowRight, float rowTop, color colour, String stateText, String amountText) {
+        filledDot(rowLeft + 6, rowTop + 6, 13, colour);
+        rowText(rowLeft, rowRight, rowTop, stateText, amountText);
+        }
+
+        // The dry-day mark is a ring, so it gets an outline where the other rows get a dot.
+        void ringRow(float rowLeft, float rowRight, float rowTop, color colour, String stateText, String amountText) {
+            noFill();
+            stroke(colour);
+            strokeWeight(2);
+            ellipse(rowLeft + 6, rowTop + 6, 13, 13);
+            noStroke();
+            rowText(rowLeft, rowRight, rowTop, stateText, amountText);
+        }
+
+        void rowText(float rowLeft, float rowRight, float rowTop, String stateText,
+                    String amountText) {
+            fill(INK);
+            textAlign(LEFT, TOP);
+            textSize(11);
+            text(stateText, rowLeft + 20, rowTop);
+
+            fill(SOFT_INK);
+            textAlign(RIGHT, TOP);
+            text(amountText, rowRight, rowTop);
+
+            textAlign(LEFT, TOP);   // the next block depends on it
+        }
+
+        // One sample clock plus its millimetre caption underneath.
+        void drawSample(DayClock sampleClock, float centreX, float rowTop, String captionText) {
+            sampleClock.place(centreX, rowTop, 30, sharedMaxRainMm);
+            sampleClock.render(false, -1);
+
+            textAlign(CENTER, TOP);
+            textSize(10);
+            fill(SOFT_INK);
+            text(captionText, centreX, rowTop + 34);
+
+            textAlign(LEFT, TOP);
+        }
+
 }
