@@ -240,6 +240,78 @@ void keyPressed() {
     updateScrollBounds();
 }
 
+void drawTitle() { //header
+    textAlign(LEFT, TOP);
+
+    fill(INK);
+    textSize(21);
+    text("LONDON, HOURLY RAIN", 60, 34);
+
+    fill(SOFT_INK);
+    textSize(12);
+    if (days.size() > 0) {
+        String dateText = days.get(0).fullDate() + "  -  " + days.get(days.size() - 1).fullDate();
+        text(dateText
+        + "   |   " + days.size() + " days"
+        + "   |   " + totalLoggedHours + " logged hours"
+        + "   |   " + dryDayCount + " dry days"
+        + "   |   heaviest hour " + nf(sharedMaxRainMm, 1, 1) + " mm", 60, 64);
+    }
+
+    drawTallyRow(60, 84);
+}
+
+int dryDayCount = 0, awakeNoRainHourCount = 0, lightRainHourCount = 0,
+    moderateRainHourCount = 0, heavyRainHourCount = 0, asleepHourCount = 0;
+
+void tallyHours() {
+    dryDayCount = awakeNoRainHourCount = lightRainHourCount = 0;
+    moderateRainHourCount = heavyRainHourCount = asleepHourCount = 0;
+
+    for (int index = 0; index < days.size(); index++) {
+        DayClock day = days.get(index);
+        if (day.dryDay) dryDayCount++;
+
+        for (int hour = 0; hour < 24; hour++) {
+            if (!day.isLogged(hour)) { asleepHourCount++; continue; }
+            if (day.rainMmAt(hour) <= 0) { awakeNoRainHourCount++; continue; }
+
+            String intensityWord = day.intensityWordAt(hour).toLowerCase();
+            if (intensityWord.equals("heavy")) heavyRainHourCount++;
+            else if (intensityWord.equals("moderate")) moderateRainHourCount++;
+            else lightRainHourCount++;
+        }
+    }
+}
+
+void drawTallyRow(float left, float rowTop) {
+    textAlign(LEFT, TOP);
+    textSize(11);
+    noStroke();
+
+    float itemLeft = left;
+    itemLeft = tallyItem(itemLeft, rowTop, NO_RAIN,    "awake, no rain", awakeNoRainHourCount + " h");
+    itemLeft = tallyItem(itemLeft, rowTop, RAIN_LIGHT, "light rain",     lightRainHourCount + " h");
+    itemLeft = tallyItem(itemLeft, rowTop, RAIN_MOD,   "moderate rain",  moderateRainHourCount + " h");
+    itemLeft = tallyItem(itemLeft, rowTop, RAIN_HEAVY, "heavy rain",     heavyRainHourCount > 0 ? heavyRainHourCount + " h" : "none logged");
+    tallyItem(itemLeft, rowTop, ASLEEP, "asleep", asleepHourCount + " h");
+}
+
+float tallyItem(float left, float rowTop, color colour, String stateText, String countText) {
+    filledDot(left + 4, rowTop + 6, 9, colour);
+
+    float labelLeft = left + 13;
+    fill(SOFT_INK);
+    text(stateText, labelLeft, rowTop);
+
+    float countLeft = labelLeft + textWidth(stateText) + 4;
+    fill(INK);
+    text(countText, countLeft, rowTop);
+    return countLeft + textWidth(countText) + 20;   // 20 px of air
+}
+
+
+
 
 void setup() {
     size(1440, 900);
