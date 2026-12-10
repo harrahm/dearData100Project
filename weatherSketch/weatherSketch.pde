@@ -74,12 +74,6 @@ int windowHeightFor(float heightToFit) {
     return round(displayHeight - SCREEN_HEIGHT_ALLOWANCE);
 }
 
-void settings() {
-    windowScale = scaleForSheetHeight(900.0f);
-    size(windowWidthFor(), windowHeightFor(900.0f));
-    smooth(4);
-}
-
 void fitWindow() {
     windowScale = scaleForSheetHeight(sheetHeight);
     resizeWindow(windowWidthFor(), windowHeightFor(sheetHeight));
@@ -489,7 +483,17 @@ String clockLabel(int hour) {
     return nf(hour, 2) + ":00";   // the CSV stores the hour as 9; the card prints 09:00
 }
 
-
+// in event that csv cannot be loaded
+void drawLoadError() {
+    textAlign(CENTER, CENTER);
+    fill(INK);
+    textSize(18);
+    text(loadErrorMessage, SHEET_WIDTH * 0.5f, sheetHeight * 0.5f - 18);
+    fill(SOFT_INK);
+    textSize(13);
+    text("The CSV must sit inside the sketch folder: weatherSketch/data/weatherData.csv",
+        SHEET_WIDTH * 0.5f, sheetHeight * 0.5f + 14);
+}
 
 void setup() {
     size(1440, 900);
