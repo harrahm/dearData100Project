@@ -123,8 +123,7 @@ class Legend {
 
         drawSample(smallSample,  left + 30,  cardTop + 560, "1 mm");
         drawSample(mediumSample, left + 130, cardTop + 560, "2.5 mm");
-        drawSample(largeSample,  left + 230, cardTop + 560,
-            nf(sharedMaxRainMm, 1, 1) + " mm");
+        drawSample(largeSample,  left + 230, cardTop + 560, nf(sharedMaxRainMm, 1, 1) + " mm");
 
         fill(SOFT_INK);
         textSize(11);
@@ -133,8 +132,8 @@ class Legend {
     }
 
     void colourRow(float rowLeft, float rowRight, float rowTop, color colour, String stateText, String amountText) {
-        filledDot(rowLeft + 6, rowTop + 6, 13, colour);
-        rowText(rowLeft, rowRight, rowTop, stateText, amountText);
+            filledDot(rowLeft + 6, rowTop + 6, 13, colour);
+            rowText(rowLeft, rowRight, rowTop, stateText, amountText);
         }
 
         // The dry-day mark is a ring, so it gets an outline where the other rows get a dot.
@@ -147,8 +146,7 @@ class Legend {
             rowText(rowLeft, rowRight, rowTop, stateText, amountText);
         }
 
-        void rowText(float rowLeft, float rowRight, float rowTop, String stateText,
-                    String amountText) {
+        void rowText(float rowLeft, float rowRight, float rowTop, String stateText, String amountText) {
             fill(INK);
             textAlign(LEFT, TOP);
             textSize(11);

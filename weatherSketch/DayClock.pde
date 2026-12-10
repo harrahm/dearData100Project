@@ -144,8 +144,8 @@ class DayClock {
     }
 
     color colourForHour(int hour) {
-    if (!isLogged(hour)) return ASLEEP;
-    String intensityWord = intensityWordAt(hour).toLowerCase();
+        if (!isLogged(hour)) return ASLEEP;
+        String intensityWord = intensityWordAt(hour).toLowerCase();
         if (intensityWord.equals("heavy")) return RAIN_HEAVY;
         if (intensityWord.equals("moderate")) return RAIN_MOD;
         if (intensityWord.equals("light")) return RAIN_LIGHT;

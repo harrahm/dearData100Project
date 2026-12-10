@@ -83,18 +83,18 @@ void fitWindow() {
 // surface is the PSurface that size() created, so resizing it resizes the
 // window; setup() is the only caller, and by then it always exists.
 void resizeWindow(int windowWidth, int windowHeight) {
-  surface.setSize(windowWidth, windowHeight);
+    surface.setSize(windowWidth, windowHeight);
 }
 
 void updateScrollBounds() {
-  float visibleWidth  = width / windowScale;
-  float visibleHeight = height / windowScale;
+    float visibleWidth  = width / windowScale;
+    float visibleHeight = height / windowScale;
 
-  if (SHEET_WIDTH <= visibleWidth) sheetOffsetX = (SHEET_WIDTH - visibleWidth) * 0.5f;
-  else sheetOffsetX = constrain(sheetOffsetX, 0, SHEET_WIDTH - visibleWidth);
+    if (SHEET_WIDTH <= visibleWidth) sheetOffsetX = (SHEET_WIDTH - visibleWidth) * 0.5f;
+    else sheetOffsetX = constrain(sheetOffsetX, 0, SHEET_WIDTH - visibleWidth);
 
-  if (sheetHeight <= visibleHeight) sheetOffsetY = (sheetHeight - visibleHeight) * 0.5f;
-  else sheetOffsetY = constrain(sheetOffsetY, 0, sheetHeight - visibleHeight);
+    if (sheetHeight <= visibleHeight) sheetOffsetY = (sheetHeight - visibleHeight) * 0.5f;
+    else sheetOffsetY = constrain(sheetOffsetY, 0, sheetHeight - visibleHeight);
 }
 
 
@@ -163,18 +163,18 @@ void loadDays() {
         if (current == null || day != current.day || month != current.month) {
             current = new DayClock(day, month);
             days.add(current);
-    }
+        }
 
-    //missing numbers dont crash the sketch like - or empty cell
-    // trated like logged hour with no rain instead of gap
-    float rainMm = numberOrNaN(cellText(row, COLUMN_RAIN_MILLIMETRES));
-    if (Float.isNaN(rainMm)) {
-      rainMm = 0;
-      skippedRows++;
-    }
+        //missing numbers dont crash the sketch like - or empty cell
+        // trated like logged hour with no rain instead of gap
+        float rainMm = numberOrNaN(cellText(row, COLUMN_RAIN_MILLIMETRES));
+        if (Float.isNaN(rainMm)) {
+            rainMm = 0;
+            skippedRows++;
+        }
 
-    current.setHour(hour, rainMm, cellText(row, COLUMN_INTENSITY));
-    totalLoggedHours++;
+        current.setHour(hour, rainMm, cellText(row, COLUMN_INTENSITY));
+        totalLoggedHours++;
 
     }
 
@@ -192,19 +192,19 @@ void loadDays() {
 
 // Row lengths vary in the sheet, so the column index is checked first.
 String cellText(TableRow row, int column) {
-  if (row == null || column < 0 || column >= row.getColumnCount()) return "";
-  String cellValue = row.getString(column);
-  if (cellValue == null) return "";
-  return cellValue.trim();
+    if (row == null || column < 0 || column >= row.getColumnCount()) return "";
+    String cellValue = row.getString(column);
+    if (cellValue == null) return "";
+    return cellValue.trim();
 }
 
 // An empty or non-numeric cell becomes NaN: never an exception.
 float numberOrNaN(String cellValue) {
-  if (cellValue == null) return Float.NaN;
-  String trimmed = cellValue.trim();
-  if (trimmed.length() == 0) return Float.NaN;
-  try { return Float.parseFloat(trimmed); }
-  catch (Exception e) { return Float.NaN; }
+    if (cellValue == null) return Float.NaN;
+    String trimmed = cellValue.trim();
+    if (trimmed.length() == 0) return Float.NaN;
+    try { return Float.parseFloat(trimmed); }
+    catch (Exception e) { return Float.NaN; }
 }
 
 // A whole number from a cell, or the fallback when the cell is empty or
@@ -379,8 +379,7 @@ void drawInteractionCard() {
     text("arrow keys: pan the sheet", left, cardTop + 72);
 
     // L drawn as a little key cap, so the shortcut reads as a key press.
-    cardPanel(left, cardTop + 90, 18, 16, 4,
-        color(255, 255, 255, 26), color(255, 255, 255, 90), 1);
+    cardPanel(left, cardTop + 90, 18, 16, 4, color(255, 255, 255, 26), color(255, 255, 255, 90), 1);
     fill(250, 246, 238);
     textAlign(CENTER, CENTER);
     textSize(10);
@@ -426,7 +425,7 @@ void drawHoverCard() {
             
                hourLines.add(hourLine);
         } else {
-        hourLines.add(clockLabel(hoveredHour) + "  -  asleep / not logged");
+            hourLines.add(clockLabel(hoveredHour) + "  -  asleep / not logged");
         }
     }
 
@@ -536,9 +535,9 @@ void draw() {
         drawInteractionCard();
 
         for (int index = 0; index < days.size(); index++) {
-        DayClock day = days.get(index);
-        boolean isHovered = (day == hoveredDay);
-        day.render(isHovered, isHovered ? hoveredHour : -1);
+            DayClock day = days.get(index);
+            boolean isHovered = (day == hoveredDay);
+            day.render(isHovered, isHovered ? hoveredHour : -1);
         }
 
         legend.render();
